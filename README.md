@@ -2,7 +2,7 @@
 
 让一个人借助 Agent，把想法做成可交付的成果。这个仓库维护标准 `SKILL.md` 技能，把流程、参考规范、脚本和示例放在同一目录，方便不同 Agent 使用，不绑定特定 Agent 或企业服务。
 
-当前维护 **4 个 SKILL**。用 [`requirement-analysis`](skills/requirement-analysis/SKILL.md) 生成图文 PRD，用 [`technical-design`](skills/technical-design/SKILL.md) 编写技术方案，用 [`test-case-design`](skills/test-case-design/SKILL.md) 根据 PRD 设计多类型测试用例，再用 [`product-development`](skills/product-development/SKILL.md) 按文档开发和验证。完整流程为 **PRD →（技术方案 ∥ 测试用例，并行生成）→ 汇合核验 → 开发 → 验证交付**。技能不会自动部署、提交或推送。
+当前维护 **5 个 SKILL**。用 [`requirement-analysis`](skills/requirement-analysis/SKILL.md) 生成图文 PRD，用 [`technical-design`](skills/technical-design/SKILL.md) 编写技术方案，用 [`test-case-design`](skills/test-case-design/SKILL.md) 根据 PRD 设计多类型测试用例，再用 [`product-development`](skills/product-development/SKILL.md) 按文档开发和验证。文档到开发流程为 **PRD →（技术方案 ∥ 测试用例，并行生成）→ 汇合核验 → 开发 → 验证交付**；用户明确要求后，可接 [`git-workflow`](skills/git-workflow/SKILL.md) 完成提交、同步 main、解决冲突、推送和创建 PR。前四项技能仍不自动部署、提交或推送，Git 技能也不自动合并 PR 或部署。
 
 四项技能把同一任务的文件保存在同一目录，通过 `pipeline.json` 记录相对路径、文件摘要和 PRD 版本，供后续阶段自动读取。测试用例只需要 PRD，无需等待技术方案；开发可自动读取已登记的用例。单独调用开发或测试用例技能时，缺少前置文档会先询问用户，得到同意后才补写。
 
@@ -27,7 +27,7 @@ cd OnePersonTeamSKILLs
 
 无需先安装到 Agent 的全局技能目录。让 Agent 读取 `skills/<技能名>/SKILL.md`，再按说明读取同目录资源即可。支持原生技能发现的 Agent，可以按自身机制加载完整目录。请保留引用文件，别只复制 `SKILL.md`。
 
-**“任意 Agent”指不绑定品牌，使用时仍需具备相应能力。** 要交付文件，Agent 需要能读取仓库、写文件，并渲染文档或用浏览器检查。运行内置脚本还需要执行命令和 Python 3.9+。没有 Python、但能写文件的 Agent，可以按规范直接生成 HTML。纯聊天 Agent 需要收到完整技能和资源，仅凭仓库名称无法读取内容，也不能声称已生成本地文件。
+**“任意 Agent”指不绑定品牌，使用时仍需具备相应能力。** 要交付文件，Agent 需要能读取仓库、写文件，并渲染文档或用浏览器检查。运行内置脚本还需要执行命令和 Python 3.9+。Git Skill 还需要本地 Git、代码理解与编辑能力，以及实际托管平台的工具、网络、登录和目标权限。没有 Python、但能写文件的 Agent，可以按规范直接生成 HTML 或用 Git 逐项检查。纯聊天 Agent 需要收到完整技能和资源，仅凭仓库名称无法读取内容，也不能声称已生成本地文件或完成远端 PR。
 
 ### 直接复制这份完整提示词
 
@@ -114,6 +114,14 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 请读取本仓库 skills/test-case-design/SKILL.md 及必读资源，基于指定或同任务 pipeline.json 中的 PRD 生成不同类型测试用例，包含具体数据、步骤、预期、断言与覆盖缺口；没有 PRD 时先询问是否帮我完善，等待回复，不强制要求技术方案，输出未执行的用例 JSON 和易读文档。
 ```
 
+**Git 提交与 PR**（目标是当前已授权的开发仓库）
+
+```text
+请读取本仓库 skills/git-workflow/SKILL.md 及相关参考，在我授权的目标开发仓库中，提交本次开发改动，同步最新 main，在不破坏 main 当前功能的前提下保留本分支功能；遇到功能互斥或无法可靠判断时询问我保留哪边。验证后将本分支推送远端，创建或复用对应的 open PR，核验并直接返回真实 PR 链接，不合并 PR。
+```
+
+只想同步、不想发布时可以说：“使用 git-workflow 同步当前分支与最新 main，自动处理可兼容冲突，功能互斥先问我；不要提交我的原有改动，也不要推送或创建 PR。”
+
 ### 仓库不在当前目录时
 
 把技能路径换成实际的绝对路径，例如“读取我已授权的 `/path/to/OnePersonTeamSKILLs/skills/requirement-analysis/SKILL.md`”。`/path/to/` 是示意位置，不能照抄成真实路径。
@@ -125,7 +133,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 <a id="skill-details"></a>
 ## 每个 SKILL 的详细介绍
 
-这里介绍 `skills/` 下维护的四个技能：需求分析、技术方案、测试用例和产品开发。参考文件与脚本都属于技能目录，不能当作独立 SKILL 使用。
+这里介绍 `skills/` 下维护的五个技能：需求分析、技术方案、测试用例、产品开发和 Git 工作流。参考文件与脚本都属于技能目录，不能当作独立 SKILL 使用。
 
 ### requirement-analysis：一句话需求分析
 
@@ -263,6 +271,29 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 
 **边界**：技能只设计用例，不连接真实产品，也不执行压力/破坏性测试或自动运行请求。安全用例只用于合法防护验证。结构检查和条件映射不能证明语义正确、覆盖充分或测试通过；缺少环境或实现依据时，单元测试层级和实际自动化仍需评估。
 
+### git-workflow：同步主干、提交和创建 PR
+
+**入口**：[skills/git-workflow/SKILL.md](skills/git-workflow/SKILL.md)
+
+**输入与范围**：自然语言说明目标开发仓库和本次动作。可以只查看、只同步 main、只本地提交、只推送，或完成提交—同步—推送—创建 PR。仅“开发完成”不授权发布；仓库和远端存在歧义、混入其他任务改动时先询问。
+
+**默认流程**：核对 Git 状态、目标与提交范围 → 提交本次明确授权改动（如需要）→ fetch 最新目标 main → merge 到开发分支并解决冲突 → 回归与功能验证 → 显式推送源分支 → 查询已有 open PR → 创建或复用 → 核验并返回真实 PR 链接。默认不 rebase 已发布历史，不推送 main，不自动合并 PR。
+
+**冲突原则**：保留 main 当前有效功能及主干修复，同时保留本分支开发功能。三方对照共同祖先、主干和开发分支，不能全局选择 ours/theirs。双方功能互斥、契约不兼容或证据不足时，说明影响并询问保留哪边；得到答案后才继续。即使没有文本冲突，也检查共有模块的语义与调用契约。
+
+**原改动保护**：只同步时不自动提交用户工作区改动。记录原 HEAD、暂存意图与改动，必要时用可恢复的 stash 保护，合并后以确切 OID apply --index 并核验；不自动 drop stash、reset --hard、clean 或中断用户已有 Git 操作。
+
+**平台与真实完成条件**：按远端实际平台选择 GitHub `gh`、GitLab `glab`、宿主已安装的 Codebase 或其他受支持工具。支持同仓库与有证据的 fork 路径；查询与核验包含精确源/目标仓库及分支，避免重复建 PR。push/create 超时先检查是否已完成，不能盲重试或猜链接。缺工具、登录、网络或关键验证时准确报告完成到哪一步，不声称发布成功。
+
+**辅助资源**：
+
+- [references/conflicts.md](skills/git-workflow/references/conflicts.md)：工作区保护、三方合并、功能取舍、特殊文件、验证和显式 rebase。
+- [references/pull-requests.md](skills/git-workflow/references/pull-requests.md)：远端识别、平台适配、查重、正文和结果核验。
+- [scripts/inspect_repo.py](skills/git-workflow/scripts/inspect_repo.py)：Python 3.9+ 标准库只读检查器，输出分支、暂存/未暂存/untracked 状态、进行中的 Git 操作、脱敏 remote、缓存 ref 差异。它不 fetch、不解决语义冲突、不提交、不推送、不建 PR。
+- [tests/test_git_workflow.py](skills/git-workflow/tests/test_git_workflow.py)：在隔离临时 Git 仓库验证状态解析、远端脱敏、冲突识别、无冲突合并、stash/index 恢复和只读性；不访问真实远端或创建 PR。
+
+**边界**：代码理解、功能取舍、编辑、验证及 Git/平台写操作由有相应能力的 Agent 执行，不是一个无人审阅的“一键强制覆盖”脚本。无法自动保证任意冲突都正确；需要人工决定时暂停发布。默认不安装全局工具、改凭证/分支保护、删除分支、部署或设置自动合并。
+
 ### 同任务文档交接
 
 端到端流程把 PRD、技术方案和测试用例登记到同任务 `pipeline.json`。PRD 完成后，技术方案与测试用例读取同一 PRD 版本，并行生成各自文件。**内容可以并行，清单登记必须由宿主串行协调**；当前交接脚本不支持无协调并发写。技术方案与 test_cases 都绑定实际读取的 PRD 摘要，登记前先检查 PRD 是否变化。两项产物完成，且版本、规则和映射核验通过后，才开始开发。普通 resolve 供开发读取必需文档和已登记用例，`--only-prd` 供用例技能单独读取 PRD。PRD 更新后，保留旧设计与用例的绑定记录，作为版本失效的证据；重新评估并登记后才能继续。完整协议见[前置交接规范](skills/product-development/references/handoff.md)。文件登记成功、哈希匹配，都不代表业务已确认、开发获批准或测试通过。
@@ -320,6 +351,15 @@ python3 -B -m unittest discover -s skills/test-case-design/tests -v
 ```
 
 用例技能的 `render` 子命令输出完整 Markdown，格式和字段见用例契约。`check` 的退出码 0/1/2，分别表示结构通过、不合格、读取/参数错误。检查不会执行产品测试，生成用例均为未执行；PRD-only 模式无需技术方案。
+
+### Git Skill 检查与本地回归
+
+```bash
+python3 -B skills/git-workflow/scripts/inspect_repo.py --repo .
+python3 -B -m unittest discover -s skills/git-workflow/tests -v
+```
+
+只读检查器可增加 `--base-ref refs/remotes/origin/main` 比较**本地缓存**；它不会 fetch，不能把缓存结果当远端最新状态。退出码 `0` 表示检查完成，不代表获准写入或没有业务冲突；`2` 表示参数、仓库读取或命令错误。`write_blockers` 和工作区状态需由 Agent 结合具体操作判断。回归只在隔离临时仓库执行，不触碰目标项目或网络；真实推送和 PR 仍需要正确平台工具、登录与目标权限。
 
 ### 正确解读检查结果
 
