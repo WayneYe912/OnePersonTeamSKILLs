@@ -195,6 +195,53 @@ class HandoffTests(unittest.TestCase):
         (self.root/'pipeline.json').write_text(json.dumps(manifest),encoding='utf-8')
         with self.assertRaises(HandoffError): resolve(self.root)
 
+    def test_development_finishes_with_git_pr_handoff(self):
+        text=(ROOT/'SKILL.md').read_text(encoding='utf-8')
+        ref=(ROOT/'references/development.md').read_text(encoding='utf-8')
+        self.assertIn('## 研发结束后发起一次 PR',text)
+        self.assertIn('../git-workflow/SKILL.md',text)
+        self.assertTrue((ROOT/'../git-workflow/SKILL.md').is_file())
+        self.assertIn('fetch 最新 main，merge 到开发分支',text)
+        self.assertIn('合并后重新执行',text)
+        self.assertIn('真实链接',text)
+        self.assertIn('规定验证通过',ref)
+        self.assertIn('pipeline.py 不创建 PR',ref)
+        self.assertNotIn('默认仅本地开发验证，不创建 PR',text)
+        self.assertNotIn('用户未要求时不提交、推送、创建 PR',ref)
+
+    def test_pr_handoff_pauses_for_conflicts_and_validation(self):
+        text=(ROOT/'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('功能互斥或证据不足',text)
+        self.assertIn('询问保留哪边并等待答案',text)
+        self.assertIn('关键失败未解决则停止 push/PR',text)
+        self.assertIn('不沿用合并前的绿色结果',text)
+        self.assertIn('不得只 fetch 就称同步完成',text)
+        self.assertIn('main 已为 HEAD 祖先',text)
+
+    def test_pr_handoff_is_idempotent_and_respects_scope(self):
+        text=(ROOT/'SKILL.md').read_text(encoding='utf-8')
+        ref=(ROOT/'references/development.md').read_text(encoding='utf-8')
+        self.assertIn('已有 open PR 就复用，本轮不重复创建',text)
+        self.assertIn('不制造空提交/空 PR',text)
+        self.assertIn('超时先查实际结果，不盲重试',text)
+        self.assertIn('用户明确仅本地',text)
+        self.assertIn('也不授权发布技能仓库',text)
+        self.assertIn('不自动合并 PR',text)
+        self.assertIn('报告记录不自动进入远端提交',text)
+        self.assertIn('skipped',ref)
+        self.assertIn('已推送未确认 PR',ref)
+
+    def test_git_receiver_and_readme_agree_on_default_pr(self):
+        git_text=(ROOT.parent/'git-workflow/SKILL.md').read_text(encoding='utf-8')
+        readme=(ROOT.parents[1]/'README.md').read_text(encoding='utf-8')
+        self.assertIn('product-development 研发验证后的明确交接',git_text)
+        self.assertIn('其交接按 PR 请求执行',git_text)
+        self.assertIn('用户明确仅本地',git_text)
+        self.assertIn('编辑 Skill 本身不执行 Git 发布',git_text)
+        self.assertIn('研发结束后自动衔接',readme)
+        self.assertIn('本次明确仅本地，不提交、不推送、不创建 PR',readme)
+        self.assertNotIn('前四项技能仍不自动部署、提交或推送',readme)
+
     def test_local_resources_and_frontmatter(self):
         text=(ROOT/'SKILL.md').read_text(encoding='utf-8')
         self.assertTrue(text.startswith('---\nname: product-development\n'))
