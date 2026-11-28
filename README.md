@@ -2,7 +2,7 @@
 
 让一个人借助 Agent，把想法做成可交付的成果。这个仓库维护标准 `SKILL.md` 技能，把流程、参考规范、脚本和示例放在同一目录，方便不同 Agent 使用，不绑定特定 Agent 或企业服务。
 
-当前维护 **5 个 SKILL**。用 [`requirement-analysis`](skills/requirement-analysis/SKILL.md) 生成图文 PRD，用 [`technical-design`](skills/technical-design/SKILL.md) 编写技术方案，用 [`test-case-design`](skills/test-case-design/SKILL.md) 根据 PRD 设计多类型测试用例，再用 [`product-development`](skills/product-development/SKILL.md) 按文档开发和验证。文档到开发流程为 **PRD →（技术方案 ∥ 测试用例，并行生成）→ 汇合核验 → 开发 → 验证交付**；用户明确要求后，可接 [`git-workflow`](skills/git-workflow/SKILL.md) 完成提交、同步 main、解决冲突、推送和创建 PR。前四项技能仍不自动部署、提交或推送，Git 技能也不自动合并 PR 或部署。
+当前维护 **5 个 SKILL**。用 [`requirement-analysis`](skills/requirement-analysis/SKILL.md) 生成图文 PRD，用 [`technical-design`](skills/technical-design/SKILL.md) 编写技术方案，用 [`test-case-design`](skills/test-case-design/SKILL.md) 根据 PRD 设计多类型测试用例，再用 [`product-development`](skills/product-development/SKILL.md) 按文档开发和验证。默认完整流程为 **PRD →（技术方案 ∥ 测试用例，并行生成）→ 汇合核验 → 开发 → 验证 → git-workflow 合并最新 main、处理冲突 → 推送 → 创建或复用一次 PR**。目标与范围已明确时，研发结束后自动衔接 [`git-workflow`](skills/git-workflow/SKILL.md)，返回核验后的 PR 链接；功能互斥先询问。用户明确仅本地或禁止发布时跳过相关 Git 写操作。文档类技能仍不自动提交或推送；所有技能均不自动合并 PR 或部署。
 
 四项技能把同一任务的文件保存在同一目录，通过 `pipeline.json` 记录相对路径、文件摘要和 PRD 版本，供后续阶段自动读取。测试用例只需要 PRD，无需等待技术方案；开发可自动读取已登记的用例。单独调用开发或测试用例技能时，缺少前置文档会先询问用户，得到同意后才补写。
 
@@ -31,10 +31,10 @@ cd OnePersonTeamSKILLs
 
 ### 直接复制这份完整提示词
 
-Agent **已经打开本仓库**后，就可以直接运行下面的提示词，无需补参数。提示词用一个明确标注为虚构的需求演示全部技能。处理真实需求时，把“演示输入”换成实际材料。
+Agent **已经打开本仓库**后，就可以直接运行下面的提示词，无需补参数。这是明确限制为**仅本地、不提交、不推送、不发 PR**的虚构演示，因此跳过研发技能的默认 Git/PR 收尾。处理真实需求并使用完整默认流程时，把“演示输入”换成实际材料，明确目标开发仓库和提交范围，由研发技能在验证后衔接 git-workflow。
 
 ```text
-请使用当前打开的 OnePersonTeamSKILLs 仓库，完成一次从一句话需求、PRD、技术方案到本地演示开发和验证的端到端交付。
+请使用当前打开的 OnePersonTeamSKILLs 仓库，完成一次从一句话需求、PRD、技术方案到本地演示开发和验证的端到端交付。本次明确仅本地，不提交、不推送、不创建 PR，跳过 product-development 的默认 Git/PR 收尾，不修改或发布技能仓库。
 
 【技能发现与串联】
 读取当前仓库四个实际技能及必读资源，按 requirement-analysis →（technical-design ∥ test-case-design）→ 汇合核验 → product-development 编排。四项技能共用 outputs/reminder-demo/ 作为任务文档根：
@@ -105,7 +105,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 **产品开发**
 
 ```text
-请读取本仓库 skills/product-development/SKILL.md 及必读资源，在我授权的目标项目中按指定 PRD 和技术方案开发；端到端时从同任务 pipeline.json 自动读取前置，缺任一文档时先询问是否帮我完善，确认范围后再实施、测试并交付代码与验证报告，不自动提交、推送或部署。
+请读取本仓库 skills/product-development/SKILL.md 及必读资源，在我授权的目标开发仓库中按指定 PRD 和技术方案开发；端到端时从同任务 pipeline.json 自动读取前置，缺任一文档时先询问是否帮我完善。研发与验证完成后，使用 git-workflow 提交本次改动、合并最新 main 并解决冲突，重新验证后推送并创建或复用一次 PR，核验并直接返回 PR 链接。功能互斥先问我保留哪边，不合并 PR、不部署。
 ```
 
 **测试用例设计**
@@ -240,7 +240,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 
 **缺文档行为**：单独使用时，缺 PRD 或技术方案会先问“是否要我先帮你完善缺少的 PRD 和技术方案，确认开发范围后再开始开发？”用户同意才补写；选择现有文档就请求可访问材料；拒绝则停止开发。只缺一份时，保留另一份，不重复索要。允许补写文档，并不代表批准所有新设计，关键缺口仍需确认。
 
-**实施流程**：核对文档和现状 → 明确项目与基线 → 建立 REQ/DES 到代码和测试的映射 → 按设计实现最小完整路径 → 单测/构建/集成/实际入口验证 → 交付代码、测试和 delivery.md。保留用户已有改动，沿用项目技术栈；设计变更时同步文档。按范围验证失败、权限、并发和未知结果，mock 不能代替真实集成。
+**实施流程**：核对文档和现状 → 明确项目与基线 → 建立 REQ/DES 到代码和测试的映射 → 按设计实现最小完整路径 → 单测/构建/集成/实际入口验证 → git-workflow 提交本次改动、merge 最新 main、处理冲突、合并后复验 → 推送 → 创建或复用一次 open PR → 交付真实 PR 链接、代码、测试和 delivery.md。保留用户已有改动，沿用项目技术栈；设计变更时同步文档。功能互斥或证据不足时询问用户保留哪边；验证失败或关键缺口未解决时暂停发布，不能仅将合并前测试当作最终结果。
 
 **辅助资源**：
 
@@ -249,7 +249,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 - [scripts/pipeline.py](skills/product-development/scripts/pipeline.py)：标准库登记/解析相对前置路径、摘要和 PRD—设计版本；只做文件门禁，不生成文档、代码或批准。
 - [tests/test_handoff.py](skills/product-development/tests/test_handoff.py)：缺失、歧义、旧版本、路径越界、符号链接、状态保护、脚本迁移和上游联动测试。
 
-**输出与限制**：交付授权项目的真实代码、相关测试和运行配置，以及验证结果与缺口报告。语言、框架、目标项目和关键验收未知时先澄清，不能替用户默认。Python 只辅助文档交接，实际开发还需要宿主能编辑代码、运行项目。默认不提交、推送、部署或执行生产迁移；任务报告和业务文档不得进入公开提交。
+**输出与限制**：默认研发结束后发起一次 PR，已有同源/目标 open PR 时复用，不重复创建；没有差异则记录 no_changes，不制造空 PR。交付真实链接、授权项目的代码、测试、运行配置和验证报告。目标/远端/提交范围不明确、功能取舍未答或关键验证缺失时补齐输入，工具/账号/权限不足时准确标记 PR 阶段 blocked。用户明确仅本地、不要提交/推送/PR 时跳过相应操作；技能默认不能扩大用户或宿主授权，编辑技能文本也不自动发布本仓库。PR 阶段依赖完整 git-workflow 目录和实际平台能力；Python 只辅助文档交接，不自动执行 Git。任务报告和业务文档不自动进入公开提交，不自动合并 PR、部署或执行生产迁移。
 
 ### test-case-design：基于 PRD 的多类型测试用例
 
@@ -275,7 +275,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 
 **入口**：[skills/git-workflow/SKILL.md](skills/git-workflow/SKILL.md)
 
-**输入与范围**：自然语言说明目标开发仓库和本次动作。可以只查看、只同步 main、只本地提交、只推送，或完成提交—同步—推送—创建 PR。仅“开发完成”不授权发布；仓库和远端存在歧义、混入其他任务改动时先询问。
+**输入与范围**：自然语言说明目标开发仓库和本次动作，也接收 product-development 完整研发流程在验证后的明确交接。可以只查看、只同步 main、只本地提交、只推送，或完成提交—同步—推送—创建 PR。泛泛的“开发完成”不授权发布；研发流程已说明的 PR 收尾按其已核对范围执行，不重复问同一许可。明确仅本地/禁止发布优先；仓库、远端或改动范围有歧义时先询问。
 
 **默认流程**：核对 Git 状态、目标与提交范围 → 提交本次明确授权改动（如需要）→ fetch 最新目标 main → merge 到开发分支并解决冲突 → 回归与功能验证 → 显式推送源分支 → 查询已有 open PR → 创建或复用 → 核验并返回真实 PR 链接。默认不 rebase 已发布历史，不推送 main，不自动合并 PR。
 
