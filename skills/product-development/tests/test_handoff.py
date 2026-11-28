@@ -242,6 +242,19 @@ class HandoffTests(unittest.TestCase):
         self.assertIn('本次明确仅本地，不提交、不推送、不创建 PR',readme)
         self.assertNotIn('前四项技能仍不自动部署、提交或推送',readme)
 
+    def test_development_prepares_new_branch_before_implementation(self):
+        text=(ROOT/'SKILL.md').read_text(encoding='utf-8')
+        ref=(ROOT/'references/development.md').read_text(encoding='utf-8')
+        self.assertIn('## 开工前准备开发分支',text)
+        self.assertLess(text.index('## 开工前准备开发分支'),text.index('## 按设计实施'))
+        self.assertIn('从实际 SHA 创建/切换',text)
+        self.assertIn('已有本任务开发分支',text)
+        self.assertIn('不每次新建或重置',text)
+        self.assertIn('不在 main 上开发',text)
+        self.assertIn('不将开工前 fetch 当作收尾同步',text)
+        self.assertIn('仅本地/不联网/不切分支',text)
+        self.assertIn('branches.md',ref)
+
     def test_local_resources_and_frontmatter(self):
         text=(ROOT/'SKILL.md').read_text(encoding='utf-8')
         self.assertTrue(text.startswith('---\nname: product-development\n'))

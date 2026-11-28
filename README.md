@@ -2,7 +2,7 @@
 
 让一个人借助 Agent，把想法做成可交付的成果。这个仓库维护标准 `SKILL.md` 技能，把流程、参考规范、脚本和示例放在同一目录，方便不同 Agent 使用，不绑定特定 Agent 或企业服务。
 
-当前维护 **5 个 SKILL**。用 [`requirement-analysis`](skills/requirement-analysis/SKILL.md) 生成图文 PRD，用 [`technical-design`](skills/technical-design/SKILL.md) 编写技术方案，用 [`test-case-design`](skills/test-case-design/SKILL.md) 根据 PRD 设计多类型测试用例，再用 [`product-development`](skills/product-development/SKILL.md) 按文档开发和验证。默认完整流程为 **PRD →（技术方案 ∥ 测试用例，并行生成）→ 汇合核验 → 开发 → 验证 → git-workflow 合并最新 main、处理冲突 → 推送 → 创建或复用一次 PR**。目标与范围已明确时，研发结束后自动衔接 [`git-workflow`](skills/git-workflow/SKILL.md)，返回核验后的 PR 链接；功能互斥先询问。用户明确仅本地或禁止发布时跳过相关 Git 写操作。文档类技能仍不自动提交或推送；所有技能均不自动合并 PR 或部署。
+当前维护 **5 个 SKILL**。用 [`requirement-analysis`](skills/requirement-analysis/SKILL.md) 生成图文 PRD，用 [`technical-design`](skills/technical-design/SKILL.md) 编写技术方案，用 [`test-case-design`](skills/test-case-design/SKILL.md) 根据 PRD 设计多类型测试用例，再用 [`product-development`](skills/product-development/SKILL.md) 按文档开发和验证。默认完整流程为 **PRD →（技术方案 ∥ 测试用例，并行生成）→ 汇合核验 → git-workflow 从最新 main 创建开发分支（已有本任务分支则沿用）→ 开发 → 验证 → git-workflow 合并最新 main、处理冲突 → 推送 → 创建或复用一次 PR**。目标与范围已明确时，研发结束后自动衔接 [`git-workflow`](skills/git-workflow/SKILL.md)，返回核验后的 PR 链接；功能互斥先询问。用户明确仅本地或禁止发布时跳过相关 Git 写操作。文档类技能仍不自动提交或推送；所有技能均不自动合并 PR 或部署。
 
 四项技能把同一任务的文件保存在同一目录，通过 `pipeline.json` 记录相对路径、文件摘要和 PRD 版本，供后续阶段自动读取。测试用例只需要 PRD，无需等待技术方案；开发可自动读取已登记的用例。单独调用开发或测试用例技能时，缺少前置文档会先询问用户，得到同意后才补写。
 
@@ -105,7 +105,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 **产品开发**
 
 ```text
-请读取本仓库 skills/product-development/SKILL.md 及必读资源，在我授权的目标开发仓库中按指定 PRD 和技术方案开发；端到端时从同任务 pipeline.json 自动读取前置，缺任一文档时先询问是否帮我完善。研发与验证完成后，使用 git-workflow 提交本次改动、合并最新 main 并解决冲突，重新验证后推送并创建或复用一次 PR，核验并直接返回 PR 链接。功能互斥先问我保留哪边，不合并 PR、不部署。
+请读取本仓库 skills/product-development/SKILL.md 及必读资源，在我授权的目标开发仓库中按指定 PRD 和技术方案开发；端到端时从同任务 pipeline.json 自动读取前置，缺任一文档时先询问是否帮我完善。开工前用 git-workflow 从最新 main 自动创建开发分支，已有本任务分支则核验沿用，不在 main 上开发。研发与验证完成后，使用 git-workflow 提交本次改动、合并最新 main 并解决冲突，重新验证后推送并创建或复用一次 PR，核验并直接返回 PR 链接。功能互斥先问我保留哪边，不合并 PR、不部署。
 ```
 
 **测试用例设计**
@@ -113,6 +113,14 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 ```text
 请读取本仓库 skills/test-case-design/SKILL.md 及必读资源，基于指定或同任务 pipeline.json 中的 PRD 生成不同类型测试用例，包含具体数据、步骤、预期、断言与覆盖缺口；没有 PRD 时先询问是否帮我完善，等待回复，不强制要求技术方案，输出未执行的用例 JSON 和易读文档。
 ```
+
+**Git 分支创建**
+
+```text
+请使用 git-workflow，在我授权的目标开发仓库中拉取最新 main，按任务“增加到期提醒”自动命名并创建开发分支，切换后核验基准；保护原有改动，不提交、不推送、不创建 PR。
+```
+
+未指定分支名时自动按任务命名；自动名已占用则加可用后缀，不覆盖已有分支。已有同任务分支时核验沿用；脏工作区先确认改动保留还是带到新分支。
 
 **Git 提交与 PR**（目标是当前已授权的开发仓库）
 
@@ -240,7 +248,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 
 **缺文档行为**：单独使用时，缺 PRD 或技术方案会先问“是否要我先帮你完善缺少的 PRD 和技术方案，确认开发范围后再开始开发？”用户同意才补写；选择现有文档就请求可访问材料；拒绝则停止开发。只缺一份时，保留另一份，不重复索要。允许补写文档，并不代表批准所有新设计，关键缺口仍需确认。
 
-**实施流程**：核对文档和现状 → 明确项目与基线 → 建立 REQ/DES 到代码和测试的映射 → 按设计实现最小完整路径 → 单测/构建/集成/实际入口验证 → git-workflow 提交本次改动、merge 最新 main、处理冲突、合并后复验 → 推送 → 创建或复用一次 open PR → 交付真实 PR 链接、代码、测试和 delivery.md。保留用户已有改动，沿用项目技术栈；设计变更时同步文档。功能互斥或证据不足时询问用户保留哪边；验证失败或关键缺口未解决时暂停发布，不能仅将合并前测试当作最终结果。
+**实施流程**：核对文档和现状 → 明确项目与基线 → git-workflow 从最新 main 准备本任务开发分支 → 建立 REQ/DES 到代码和测试的映射 → 按设计实现最小完整路径 → 单测/构建/集成/实际入口验证 → git-workflow 提交本次改动、merge 最新 main、处理冲突、合并后复验 → 推送 → 创建或复用一次 open PR → 交付真实 PR 链接、代码、测试和 delivery.md。保留用户已有改动，沿用项目技术栈；设计变更时同步文档。功能互斥或证据不足时询问用户保留哪边；验证失败或关键缺口未解决时暂停发布，不能仅将合并前测试当作最终结果。
 
 **辅助资源**：
 
@@ -271,13 +279,15 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 
 **边界**：技能只设计用例，不连接真实产品，也不执行压力/破坏性测试或自动运行请求。安全用例只用于合法防护验证。结构检查和条件映射不能证明语义正确、覆盖充分或测试通过；缺少环境或实现依据时，单元测试层级和实际自动化仍需评估。
 
-### git-workflow：同步主干、提交和创建 PR
+### git-workflow：创建分支、同步主干和发起 PR
 
 **入口**：[skills/git-workflow/SKILL.md](skills/git-workflow/SKILL.md)
 
 **输入与范围**：自然语言说明目标开发仓库和本次动作，也接收 product-development 完整研发流程在验证后的明确交接。可以只查看、只同步 main、只本地提交、只推送，或完成提交—同步—推送—创建 PR。泛泛的“开发完成”不授权发布；研发流程已说明的 PR 收尾按其已核对范围执行，不重复问同一许可。明确仅本地/禁止发布优先；仓库、远端或改动范围有歧义时先询问。
 
 **默认流程**：核对 Git 状态、目标与提交范围 → 提交本次明确授权改动（如需要）→ fetch 最新目标 main → merge 到开发分支并解决冲突 → 回归与功能验证 → 显式推送源分支 → 查询已有 open PR → 创建或复用 → 核验并返回真实 PR 链接。默认不 rebase 已发布历史，不推送 main，不自动合并 PR。
+
+**分支准备**：支持“拉取最新 main 并创建分支”，也接收研发开工交接。成功 fetch main 后，以实际 SHA 创建并切换开发分支，不依赖旧本地 main，不移动 main，不误跟踪 main。自动按任务命名并核对本地/实际远端重名，自动名冲突时加后缀，用户指定名冲突先问；已有本任务分支核验复用，不重建或覆盖。脏工作区先确定保留/携带方式，记录旧分支与改动并恢复核验；只建分支不提交、推送或发 PR。
 
 **冲突原则**：保留 main 当前有效功能及主干修复，同时保留本分支开发功能。三方对照共同祖先、主干和开发分支，不能全局选择 ours/theirs。双方功能互斥、契约不兼容或证据不足时，说明影响并询问保留哪边；得到答案后才继续。即使没有文本冲突，也检查共有模块的语义与调用契约。
 
@@ -287,6 +297,7 @@ Agent 能访问本仓库后，就可以用**路径 + 任务 + 交付物**调用�
 
 **辅助资源**：
 
+- [references/branches.md](skills/git-workflow/references/branches.md)：最新 main 基准、自动命名与查重、原工作区保护、创建/切换/恢复和研发交接。
 - [references/conflicts.md](skills/git-workflow/references/conflicts.md)：工作区保护、三方合并、功能取舍、特殊文件、验证和显式 rebase。
 - [references/pull-requests.md](skills/git-workflow/references/pull-requests.md)：远端识别、平台适配、查重、正文和结果核验。
 - [scripts/inspect_repo.py](skills/git-workflow/scripts/inspect_repo.py)：Python 3.9+ 标准库只读检查器，输出分支、暂存/未暂存/untracked 状态、进行中的 Git 操作、脱敏 remote、缓存 ref 差异。它不 fetch、不解决语义冲突、不提交、不推送、不建 PR。
