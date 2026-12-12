@@ -1,16 +1,8 @@
-# 远端与 PR/MR 平台适配
+# 在代码托管平台创建或复用 PR/MR
 
-## 目录
+## 先确认推到哪里、合入哪里
 
-- 远端识别与共同发布门禁
-- GitHub
-- GitLab
-- Codebase 与其他平台
-- PR 内容与核验
-
-## 远端识别与共同发布门禁
-
-使用本地 Git 完成提交、fetch、merge 和 push；PR/MR 用实际托管平台的受支持 CLI/API/浏览器路径。不默认 GitHub，不向未匹配主机发送凭证，也不因查不到 PR 就公开上传仓库。
+提交、fetch、merge 和 push 都用本地 Git。发 PR/MR 前，先根据远端地址确认托管平台，再选该平台支持的命令行工具、API 或网页。不要把凭证发给其他主机，也不要因为查不到 PR 就把仓库另行公开上传。
 
 1. 检查 remote 的 fetch 与 push URL（包括多 URL）、当前 branch upstream、pushRemote/remote.pushDefault 和用户指定目标。只读脚本会脱敏 URL 并标记主机候选，不能据此断言登录账户或访问权限。
 2. 区分 base repository 与 head repository。普通同仓库示例为 origin；fork 可以是 origin 推送、上游仓库为 base，但只有实际证据或用户指定才能确定。两个仓库同分支名不是同一 PR 源；查重必须包含仓库身份。
@@ -33,7 +25,7 @@ gh pr view <returned-url-or-number> --repo <base-repo> --json url,state,baseRefN
 ```
 
 - 先确认查询/详情字段在当前版本支持，再调用。list 的 branch filter 不足以唯一识别 fork，逐条核对 head repository/owner 与 base 身份。分页查全相应候选，不能因为第一页无匹配就创建。
-- fork 创建时使用当前 CLI 支持的 `--head <owner>:<branch>` 形式及精确目标 repo；如果组织 fork/自建配置不支持该形式，使用受支持的平台路径，不猜参数或 silently 转为同仓库 PR。
+- 从 fork 发起 PR 时，明确指定目标仓库，使用当前 CLI 支持的 `--head <owner>:<branch>`。如果组织 fork 或自建平台不支持这种写法，改用该平台支持的操作方式，不能擅自改为同仓库 PR。
 - 事先 push 后再 create，不依赖 create 的交互式“帮你推送”推断 remote；无有效差异则不建空 PR。明确标题与正文文件，不用未审阅的 `--fill` 自动带入敏感提交说明。
 - create 输出 URL 后读取详情核验，不能只拼 `https://.../pull/<number>`。创建超时先按精确组合查重，已存在则继续核验，不再创建。
 
@@ -79,5 +71,5 @@ gh pr view <returned-url-or-number> --repo <base-repo> --json url,state,baseRefN
 1. 网页 URL 来自实际 CLI/API 响应或浏览器已打开详情页，不是推测拼接。
 2. 状态 open/对应平台未合并且未关闭状态；不是 draft/merged/closed 的误判。用户未指定时默认普通非 draft PR；如仓库策略要求 draft，说明原因和实际状态。
 3. 精确 head 与 base repository/branch 均符合本次任务，包括 fork 的源身份；源提交/远端 SHA 与本地已推送 SHA 对应，base 最新性按本次 fetch 基准说明。
-4. 记录本轮 created/reused 以及实际验证缺口，最终以 PR 链接为核心交付，不用仅给命令让用户自己创建代替已要求的自动操作。
+4. 记录本次是新建（`created`）还是复用（`reused`），还有哪些检查没做。用户要的是 PR 链接，就返回核对过的链接。
 5. 只建 PR 不意味着 CI/审查通过，更不意味着已经合入 main。未要求不自动 watch 到合并、不设置 auto-merge、不批准、不合并、不部署。
